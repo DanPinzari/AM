@@ -21,7 +21,7 @@ class MyApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           initialRoute: AppRoutes.initialRoute,
           routes: AppRoutes.routes,
-          // 🚨 CRITICAL: NEVER REMOVE OR MODIFY
+
           builder: (context, child) {
             return MediaQuery(
               data: MediaQuery.of(
@@ -30,7 +30,6 @@ class MyApp extends StatelessWidget {
               child: child!,
             );
           },
-          // 🚨 END CRITICAL SECTION
         );
       },
     );
