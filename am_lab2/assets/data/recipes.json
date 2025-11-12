@@ -1,0 +1,92 @@
+{
+  "user": {
+    "name": "Jega",
+    "profile_image": "https://randomuser.me/api/portraits/men/45.jpg",
+    "greeting": "What are you cooking today?"
+  },
+  "filters": {
+    "search_placeholder": "Search recipe",
+    "categories": [
+      { "id": 1, "name": "All", "selected": true },
+      { "id": 2, "name": "Indian", "selected": false },
+      { "id": 3, "name": "Italian", "selected": false },
+      { "id": 4, "name": "Asian", "selected": false },
+      { "id": 5, "name": "Chinese", "selected": false }
+    ]
+  },
+  "recipes": [
+    {
+      "id": 101,
+      "name": "Classic Greek Salad",
+      "rating": 4.5,
+      "time": "15 min",
+      "image": "https://images.unsplash.com/photo-1551183053-bf91a1d81141",
+      "isBookmarked": false
+    },
+    {
+      "id": 102,
+      "name": "Crunchy Nut Coleslaw",
+      "rating": 3.5,
+      "time": "10 min",
+      "image": "https://images.unsplash.com/photo-1562967916-eb82221dfb36",
+      "isBookmarked": false
+    },
+    {
+      "id": 103,
+      "name": "Shrimp Chicken Andouille Jambalaya",
+      "rating": 4.0,
+      "time": "25 min",
+      "image": "https://images.unsplash.com/photo-1601050690597-3b55b841fa7c",
+      "isBookmarked": true
+    },
+    {
+      "id": 104,
+      "name": "Barbecue Chicken Jollof Rice",
+      "rating": 5.0,
+      "time": "30 min",
+      "image": "https://images.unsplash.com/photo-1617196038530-9f3c87aa0f3d",
+      "isBookmarked": false
+    },
+    {
+      "id": 105,
+      "name": "Portuguese Piri Piri Chicken",
+      "rating": 4.5,
+      "time": "20 min",
+      "image": "https://images.unsplash.com/photo-1603133872878-684f208fb84b",
+      "isBookmarked": false
+    },
+    {
+      "id": 106,
+      "name": "Vegetarian Pad Thai",
+      "rating": 4.2,
+      "time": "18 min",
+      "image": "https://images.unsplash.com/photo-1604908812898-96f56baf3b3c",
+      "isBookmarked": false
+    },
+    {
+      "id": 107,
+      "name": "Spaghetti Carbonara",
+      "rating": 4.8,
+      "time": "22 min",
+      "image": "https://images.unsplash.com/photo-1617196038530-9f3c87aa0f3d"
+    }
+  ],
+  "new_recipes": [
+    {
+      "title": "Steak with tomaimages.unsplash.com/photo-1589308078059-be1415eab4c3\",\n      \"isBookmarked\": trueto sauce and bulgur rice.",
+      "author": "By James Milner",
+      "time": "20 mins",
+      "authorImage": "https://randomuser.me/api/portraits/men/32.jpg",
+      "dishImage": "https://images.unsplash.com/photo-1589308078059-be1415eab4c3",
+      "rating": 4.5
+    },
+    {
+      "title": "Pilaf sweet with lamb and raisins",
+      "author": "By Laura Wilson",
+      "time": "20 mins",
+      "authorImage": "https://randomuser.me/api/portraits/women/42.jpg",
+      "dishImage": "assets/images/img_mae_mu_h5hj8qv2tx4_unsplash.png",
+      "rating": 4.0
+    }
+  ]
+}

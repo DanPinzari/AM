@@ -110,13 +110,34 @@ class RecipeCardWidget extends StatelessWidget {
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(60.h),
-                    child: Image.asset(
-                      image,
+                  ClipOval(
+                    child: SizedBox(
                       width: 120.h,
                       height: 120.h,
-                      fit: BoxFit.cover,
+                      child: Image(
+                        image: image.startsWith('http')
+                            ? NetworkImage(image)
+                            : AssetImage(image) as ImageProvider,
+                        fit: BoxFit.cover,
+                        // Prevent the big red error banner and keep layout stable
+                        errorBuilder: (context, error, stackTrace) {
+                          return Image.asset(
+                            ImageConstant.imgMaeMuH5hj8qv2tx4Unsplash,
+                            fit: BoxFit.cover,
+                          );
+                        },
+                        // Smooth loading placeholder
+                        loadingBuilder: (context, child, loadingProgress) {
+                          if (loadingProgress == null) return child;
+                          return Center(
+                            child: SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          );
+                        },
+                      ),
                     ),
                   ),
                   Positioned(

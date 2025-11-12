@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../core/app_export.dart';
 import '../../widgets/custom_app_bar.dart';
@@ -6,6 +7,7 @@ import '../../widgets/custom_icon_button.dart';
 import '../../widgets/custom_search_view.dart';
 import './widgets/new_recipe_card_widget.dart';
 import './widgets/recipe_card_widget.dart';
+import 'recipe_controller.dart';
 
 class RecipeDiscoveryHomeScreen extends StatelessWidget {
   final TextEditingController searchController = TextEditingController();
@@ -22,87 +24,7 @@ class RecipeDiscoveryHomeScreen extends StatelessWidget {
     'Local Dishes'
   ];
 
-  final List<Map<String, dynamic>> recipeCards = [
-    {
-      "title": "Classic Greek Salad",
-      "time": "15 Mins",
-      "rating": "4.5",
-      "image": ImageConstant.imgMaeMuH5hj8qv2tx4Unsplash,
-      "isBookmarked": true,
-    },
-    {
-      "title": "Crunchy Nut Coleslaw",
-      "time": "10 Mins",
-      "rating": "3.5",
-      "image": ImageConstant.imgMaeMuH5hj8qv2tx4Unsplash110x108,
-      "isBookmarked": false,
-    },
-    {
-      "title": "Shrimp Chicken Andouille Sausage Jambalaya",
-      "time": "10 Mins",
-      "rating": "3.0",
-      "image": ImageConstant.imgMaeMuH5hj8qv2tx4Unsplash1,
-      "isBookmarked": false,
-    },
-    {
-      "title": "Barbecue Chicken Jollof Rice",
-      "time": "10 Mins",
-      "rating": "4.5",
-      "image": ImageConstant.imgMaeMuH5hj8qv2tx4Unsplash2,
-      "isBookmarked": true,
-    },
-    {
-      "title": "Portuguese Piri Piri Chicken",
-      "time": "10 Mins",
-      "rating": "4.5",
-      "image": ImageConstant.imgMaeMuH5hj8qv2tx4Unsplash3,
-      "isBookmarked": false,
-    },
-  ];
-
-  final List<Map<String, dynamic>> newRecipes = [
-    {
-      "title": "Steak with tomato sauce and bulgur rice.",
-      "author": "By James Milner",
-      "time": "20 mins",
-      "authorImage": ImageConstant.imgUnsplashIj24uq1smwm,
-      "dishImage": ImageConstant.imgMaeMuH5hj8qv2tx4Unsplash86x78,
-      "rating": 4.0,
-    },
-    {
-      "title": "Pilaf sweet with lamb-and-raisins",
-      "author": "By Laura wilson",
-      "time": "20 mins",
-      "authorImage": ImageConstant.imgUnsplashIj24uq1smwm24x24,
-      "dishImage": ImageConstant.imgMaeMuH5hj8qv2tx4Unsplash86x86,
-      "rating": 4.0,
-    },
-    {
-      "title": "Rice Pilaf, Broccoli and Chicken",
-      "author": "By Lucas Moura",
-      "time": "20 mins",
-      "authorImage": ImageConstant.imgUnsplashIj24uq1smwm1,
-      "dishImage": ImageConstant.imgMaeMuH5hj8qv2tx4Unsplash4,
-      "rating": 5.0,
-    },
-    {
-      "title": "Chicken meal with sauce",
-      "author": "By Issabella Ethan",
-      "time": "20 mins",
-      "authorImage": ImageConstant.imgUnsplashIj24uq1smwm2,
-      "dishImage": ImageConstant.imgMaeMuH5hj8qv2tx4Unsplash5,
-      "rating": 5.0,
-    },
-    {
-      "title":
-      "Stir-fry chicken with broccoli in sweet and sour sauce and rice.",
-      "author": "By Miquel Ferran",
-      "time": "20 mins",
-      "authorImage": ImageConstant.imgUnsplashIj24uq1smwm3,
-      "dishImage": ImageConstant.imgMaeMuH5hj8qv2tx4Unsplash6,
-      "rating": 5.0,
-    },
-  ];
+  final RecipeController controller = Get.put(RecipeController());
 
   RecipeDiscoveryHomeScreen({Key? key}) : super(key: key);
 
@@ -143,7 +65,6 @@ class RecipeDiscoveryHomeScreen extends StatelessWidget {
     return Container(
       margin: EdgeInsets.fromLTRB(30.h, 28.h, 30.h, 0.h),
       child: Row(
-        spacing: 20.h,
         children: [
           Expanded(
             child: CustomSearchView(
@@ -154,6 +75,7 @@ class RecipeDiscoveryHomeScreen extends StatelessWidget {
               },
             ),
           ),
+          SizedBox(width: 20.h),
           CustomIconButton(
             iconPath: ImageConstant.imgButtonFilter,
             height: 40.h,
@@ -201,9 +123,9 @@ class RecipeDiscoveryHomeScreen extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(vertical: 22.h),
       child: Column(
-        spacing: 20.h,
         children: [
           _buildRecipesList(context),
+          SizedBox(height: 20.h),
           _buildNewRecipesSection(context),
         ],
       ),
@@ -211,73 +133,82 @@ class RecipeDiscoveryHomeScreen extends StatelessWidget {
   }
 
   Widget _buildRecipesList(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.only(left: 30.h),
-      height: 230.h,
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        itemCount: recipeCards.length,
-        itemBuilder: (context, index) {
-          return Container(
-            margin: EdgeInsets.only(right: 14.h),
-            child: RecipeCardWidget(
-              title: recipeCards[index]['title'],
-              time: recipeCards[index]['time'],
-              rating: recipeCards[index]['rating'],
-              image: recipeCards[index]['image'],
-              isBookmarked: recipeCards[index]['isBookmarked'],
-              onTap: () {
-                // Navigate to recipe detail screen when tapping on any recipe card
-                Navigator.pushNamed(context, AppRoutes.recipeDetailScreen);
-              },
-              onBookmarkTap: () {
-                // Handle bookmark tap
-              },
-            ),
-          );
-        },
-      ),
-    );
+    return Obx(() {
+      if (controller.isLoading.value) {
+        return Center(child: CircularProgressIndicator());
+      }
+      return Container(
+        margin: EdgeInsets.only(left: 30.h),
+        height: 230.h,
+        child: ListView.builder(
+          scrollDirection: Axis.horizontal,
+          itemCount: controller.recipes.length,
+          itemBuilder: (context, index) {
+            final recipe = controller.recipes[index];
+            return Container(
+              margin: EdgeInsets.only(right: 14.h),
+              child: RecipeCardWidget(
+                title: recipe.name,
+                time: recipe.time,
+                rating: recipe.rating.toString(),
+                image: recipe.image,
+                isBookmarked: recipe.isBookmarked ?? false,
+                onTap: () {
+                  // Navigate to recipe detail screen when tapping on any recipe card
+                  Navigator.pushNamed(context, AppRoutes.recipeDetailScreen);
+                },
+                onBookmarkTap: () {
+                  // Handle bookmark tap
+                },
+              ),
+            );
+          },
+        ),
+      );
+    });
   }
 
   Widget _buildNewRecipesSection(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.only(left: 30.h),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 4.h,
-        children: [
-          Text(
-            'New Recipes',
-            style: TextStyleHelper.instance.title16SemiBoldPoppins
-                .copyWith(color: appTheme.black_900),
-          ),
-          Container(
+    return Obx(() {
+      if (controller.newRecipes.isEmpty) return SizedBox.shrink();
 
-            height: 146.h,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemCount: newRecipes.length,
-              itemBuilder: (context, index) {
-                return Container(
-                  margin: EdgeInsets.only(right: 14.h),
-                  child: NewRecipeCardWidget(
-                    title: newRecipes[index]['title'],
-                    author: newRecipes[index]['author'],
-                    time: newRecipes[index]['time'],
-                    authorImage: newRecipes[index]['authorImage'],
-                    dishImage: newRecipes[index]['dishImage'],
-                    rating: newRecipes[index]['rating'],
-                    onTap: () {
-
-                    },
-                  ),
-                );
-              },
+      return Container(
+        margin: EdgeInsets.only(left: 30.h, top: 24.h),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'New Recipes',
+              style: TextStyleHelper.instance.title16SemiBoldPoppins
+                  .copyWith(color: appTheme.black_900),
             ),
-          ),
-        ],
-      ),
-    );
+            SizedBox(height: 10.h),
+            SizedBox(
+              height: 150.h,
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: controller.newRecipes.length,
+                itemBuilder: (context, index) {
+                  final recipe = controller.newRecipes[index];
+                  return Container(
+                    margin: EdgeInsets.only(right: 14.h),
+                    child: NewRecipeCardWidget(
+                      title: recipe['title'],
+                      author: recipe['author'],
+                      time: recipe['time'],
+                      rating: recipe['rating'] is num
+                          ? recipe['rating'].toDouble()
+                          : double.tryParse(recipe['rating'].toString()) ?? 0.0,
+                      authorImage: recipe['authorImage'],
+                      dishImage: recipe['dishImage'],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      );
+    });
   }
 }

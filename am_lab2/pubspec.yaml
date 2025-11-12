@@ -6,6 +6,7 @@ environment:
 dependencies:
   flutter:   # 🚨 CRITICAL: Required for every Flutter project - DO NOT REMOVE
     sdk: flutter # 🚨 CRITICAL: Required for every Flutter project - DO NOT REMOVE
+  get: ^4.6.6
   flutter_localizations:
     sdk: flutter
   flutter_svg: ^2.0.12
@@ -23,6 +24,7 @@ flutter:
   assets:
     - assets/
     - assets/images/
+    - assets/data/recipes.json
   fonts:
     - family: Poppins
       fonts:
