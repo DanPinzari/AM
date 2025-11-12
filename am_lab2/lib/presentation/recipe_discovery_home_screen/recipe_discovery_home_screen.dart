@@ -24,7 +24,7 @@ class RecipeDiscoveryHomeScreen extends StatelessWidget {
     'Local Dishes'
   ];
 
-  final RecipeController controller = Get.put(RecipeController());
+  final RecipeController controller = Get.put(RecipeController());  //****initializare controler
 
   RecipeDiscoveryHomeScreen({Key? key}) : super(key: key);
 
@@ -133,7 +133,8 @@ class RecipeDiscoveryHomeScreen extends StatelessWidget {
   }
 
   Widget _buildRecipesList(BuildContext context) {
-    return Obx(() {
+    return Obx(() { //******** widget reactiv, asculta var reactive
+      //obx actualizeaza automat textul pe ecran, fara setstate
       if (controller.isLoading.value) {
         return Center(child: CircularProgressIndicator());
       }
@@ -142,7 +143,7 @@ class RecipeDiscoveryHomeScreen extends StatelessWidget {
         height: 230.h,
         child: ListView.builder(
           scrollDirection: Axis.horizontal,
-          itemCount: controller.recipes.length,
+          itemCount: controller.recipes.length,   //*******
           itemBuilder: (context, index) {
             final recipe = controller.recipes[index];
             return Container(
@@ -158,7 +159,6 @@ class RecipeDiscoveryHomeScreen extends StatelessWidget {
                   Navigator.pushNamed(context, AppRoutes.recipeDetailScreen);
                 },
                 onBookmarkTap: () {
-                  // Handle bookmark tap
                 },
               ),
             );
@@ -187,7 +187,7 @@ class RecipeDiscoveryHomeScreen extends StatelessWidget {
               height: 150.h,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
-                itemCount: controller.newRecipes.length,
+                itemCount: controller.newRecipes.length,  //8888888
                 itemBuilder: (context, index) {
                   final recipe = controller.newRecipes[index];
                   return Container(

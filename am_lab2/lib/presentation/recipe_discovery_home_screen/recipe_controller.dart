@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 import 'recipe_model.dart';
 
 class RecipeController extends GetxController {
-  var isLoading = true.obs;
+  var isLoading = true.obs; //variabile reactive
   var recipes = [].obs;
   var newRecipes = [].obs;
 
@@ -14,7 +14,7 @@ class RecipeController extends GetxController {
     super.onInit();
   }
 
-  Future<void> loadRecipes() async {
+  Future<void> loadRecipes() async { //*******
     try {
       final String response =
       await rootBundle.loadString('assets/data/recipes.json');

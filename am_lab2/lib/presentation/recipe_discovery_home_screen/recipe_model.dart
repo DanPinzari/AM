@@ -1,3 +1,5 @@
+//structura
+
 class Recipe {
   final int id;
   final String name;
