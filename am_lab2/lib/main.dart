@@ -7,7 +7,6 @@ var globalMessengerKey = GlobalKey<ScaffoldMessengerState>();
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  // 🚨 CRITICAL: Device orientation lock - DO NOT REMOVE
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   runApp(MyApp());
 }

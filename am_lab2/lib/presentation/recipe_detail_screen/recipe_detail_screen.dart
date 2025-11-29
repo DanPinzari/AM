@@ -6,9 +6,26 @@ import '../../widgets/custom_button.dart';
 import '../../widgets/custom_icon_button.dart';
 import '../../widgets/custom_image_view.dart';
 import './widgets/ingredient_item_widget.dart';
+import 'package:get/get.dart';
+import 'package:http/http.dart' as http;
+
+// Domain usecase
+import 'package:dan_s_application/domain/usecases/get_recipe_details_usecase.dart';
+
+// Domain entities (optional here, but useful)
+import 'package:dan_s_application/domain/entities/recipe_details.dart';
+
+// Data layer repository & datasource
+import 'package:dan_s_application/data/repositories/feed_repository_impl.dart';
+import 'package:dan_s_application/data/datasources/feed_remote_data_source.dart';
+
+// Controller
+import 'package:dan_s_application/presentation/recipe_detail_screen/recipe_details_controller.dart';
 
 class RecipeDetailScreen extends StatelessWidget {
-  RecipeDetailScreen({Key? key}) : super(key: key);
+  final int id;
+
+  RecipeDetailScreen({Key? key, required this.id}) : super(key: key);
 
   final List<Map<String, dynamic>> ingredientsList = [
     {
@@ -45,23 +62,37 @@ class RecipeDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final controller = Get.put(
+
+      RecipeDetailsController(
+        GetRecipeDetailsUseCase(
+          FeedRepositoryImpl(
+            FeedRemoteDataSourceImpl(http.Client()),
+          ),
+        ),
+      ),
+    );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.loadDetails(id);
+    });
     return Scaffold(
       backgroundColor: appTheme.white_A700,
       appBar: CustomAppBar(
         leading: IconButton(
-          icon: CustomImageView(
-            imagePath: ImageConstant.imgVuesaxLinearArrowLeft,
-            height: 20.h,
-            width: 20.h,
+          icon: Icon(
+            Icons.arrow_back,
+            size: 20,
+            color: Colors.black,
           ),
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
           IconButton(
-            icon: CustomImageView(
-              imagePath: ImageConstant.imgVuesaxLinearMore,
-              height: 24.h,
-              width: 24.h,
+            icon: Icon(
+              Icons.more_vert,
+              size: 24,
+              color: Colors.black,
             ),
             onPressed: () {},
           ),
@@ -83,6 +114,8 @@ class RecipeDetailScreen extends StatelessWidget {
 
 
   Widget _buildRecipeImageSection(BuildContext context) {
+    final controller = Get.find<RecipeDetailsController>();
+
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 30.h),
       child: Column(
@@ -94,12 +127,20 @@ class RecipeDetailScreen extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                CustomImageView(
-                  imagePath: ImageConstant.imgRectangle647,
-                  width: double.infinity,
-                  height: double.infinity,
-                  fit: BoxFit.cover,
-                  radius: BorderRadius.circular(10.h),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10.h),
+                  child: Image.network(
+                    controller.details?.imageUrl ?? '',
+                    width: double.infinity,
+                    height: double.infinity,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Container(
+                        color: Colors.grey.shade300,
+                        child: Center(child: Icon(Icons.broken_image, size: 40)),
+                      );
+                    },
+                  ),
                 ),
                 Container(
                   width: double.infinity,
@@ -139,7 +180,7 @@ class RecipeDetailScreen extends StatelessWidget {
                               ),
                               SizedBox(width: 4.h),
                               Text(
-                                '4.0',
+                                (controller.details?.rating ?? 0).toString(),
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 12.fSize,
@@ -162,7 +203,7 @@ class RecipeDetailScreen extends StatelessWidget {
                           ),
                           SizedBox(width: 6.h),
                           Text(
-                            "20 min",
+                            controller.details?.cookTime ?? '',
                             style: TextStyleHelper
                                 .instance.label11RegularPoppins
                                 .copyWith(color: appTheme.blue_gray_100),
@@ -188,26 +229,23 @@ class RecipeDetailScreen extends StatelessWidget {
           Container(
             margin: EdgeInsets.symmetric(horizontal: 4.h),
             child: Row(
-              spacing: 30.h,
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  flex: 66,
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      "Spicy chicken burger with French fries",
-                      style: TextStyleHelper.instance.body14SemiBoldPoppins
-                          .copyWith(color: appTheme.black_900),
-                    ),
+                  child: Text(
+                    controller.details?.title ?? '',
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyleHelper.instance.body14SemiBoldPoppins
+                        .copyWith(color: appTheme.black_900),
                   ),
                 ),
+                SizedBox(width: 8),
                 Text(
-                  "(13k Reviews)",
+                  "(${controller.details?.reviews ?? ''})",
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyleHelper.instance.body14RegularPoppins,
                 ),
               ],
-            ),
+            )
           ),
         ],
       ),
@@ -215,16 +253,32 @@ class RecipeDetailScreen extends StatelessWidget {
   }
 
   Widget _buildChefInfoSection(BuildContext context) {
+    final controller = Get.find<RecipeDetailsController>();
+
     return Container(
       margin: EdgeInsets.fromLTRB(30.h, 10.h, 30.h, 0),
       child: Row(
         spacing: 10.h,
         children: [
-          CustomImageView(
-            imagePath: ImageConstant.imgUnsplashIj24uq1smwm40x40,
-            height: 40.h,
-            width: 40.h,
-            radius: BorderRadius.circular(20.h),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(20.h),
+            child: Image.network(
+              controller.details?.chefImage ?? '',
+              height: 40.h,
+              width: 40.h,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  height: 40.h,
+                  width: 40.h,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade300,
+                    borderRadius: BorderRadius.circular(20.h),
+                  ),
+                  child: Icon(Icons.person, color: Colors.white),
+                );
+              },
+            ),
           ),
           Expanded(
             child: Column(
@@ -232,7 +286,7 @@ class RecipeDetailScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "Laura wilson",
+                  controller.details?.chefName ?? '',
                   style: TextStyleHelper.instance.body14SemiBoldPoppins
                       .copyWith(color: appTheme.gray_900),
                 ),
@@ -245,7 +299,7 @@ class RecipeDetailScreen extends StatelessWidget {
                     ),
                     SizedBox(width: 2.h),
                     Text(
-                      "Lagos, Nigeria",
+                      controller.details?.chefLocation ?? '',
                       style: TextStyleHelper.instance.label11RegularPoppins
                           .copyWith(color: appTheme.gray_500),
                     ),
@@ -306,6 +360,8 @@ class RecipeDetailScreen extends StatelessWidget {
   }
 
   Widget _buildIngredientsContent(BuildContext context) {
+    final controller = Get.find<RecipeDetailsController>();
+
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 30.h),
       child: Column(
@@ -317,20 +373,20 @@ class RecipeDetailScreen extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    CustomImageView(
-                      imagePath: ImageConstant.imgIcon,
-                      height: 16.h,
-                      width: 16.h,
+                    Icon(
+                      Icons.local_dining,
+                      size: 16.h,
+                      color: appTheme.gray_500,
                     ),
                     SizedBox(width: 6.h),
                     Text(
-                      "1 serve",
+                      controller.details?.servingServes ?? '',
                       style: TextStyleHelper.instance.label11RegularPoppins
                           .copyWith(color: appTheme.gray_500),
                     ),
                     Spacer(),
                     Text(
-                      "10 Items",
+                      "${controller.details?.servingTotalItems ?? ''} Items",
                       style: TextStyleHelper.instance.label11RegularPoppins
                           .copyWith(color: appTheme.gray_500),
                     ),
@@ -339,11 +395,17 @@ class RecipeDetailScreen extends StatelessWidget {
                 ListView.separated(
                   shrinkWrap: true,
                   physics: NeverScrollableScrollPhysics(),
-                  itemCount: ingredientsList.length,
+                  itemCount: controller.details?.ingredients.length ?? 0,
                   separatorBuilder: (context, index) => SizedBox(height: 10.h),
                   itemBuilder: (context, index) {
+                    final ingredient = controller.details!.ingredients[index];
+
                     return IngredientItemWidget(
-                      ingredientData: ingredientsList[index],
+                      ingredientData: {
+                        "name": ingredient.name,
+                        "weight": ingredient.quantity,
+                        "image": ingredient.iconUrl,
+                      },
                     );
                   },
                 ),

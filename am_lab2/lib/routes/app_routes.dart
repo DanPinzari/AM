@@ -14,7 +14,10 @@ class AppRoutes {
 
   static Map<String, WidgetBuilder> get routes => {
     recipeDiscoveryHomeScreen: (context) => RecipeDiscoveryHomeScreen(),
-    recipeDetailScreen: (context) => RecipeDetailScreen(),
+    recipeDetailScreen: (context) {
+      final id = ModalRoute.of(context)!.settings.arguments as int;
+      return RecipeDetailScreen(id: id);
+    },
     appNavigationScreen: (context) => AppNavigationScreen(),
     initialRoute: (context) => RecipeDiscoveryHomeScreen()
   };

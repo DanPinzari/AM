@@ -1,35 +1,33 @@
-import 'dart:convert';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'recipe_model.dart';
+import 'package:dan_s_application/domain/entities/recipe.dart';
+import 'package:dan_s_application/domain/usecases/get_feed_usecase.dart';
 
 class RecipeController extends GetxController {
-  var isLoading = true.obs; //variabile reactive
-  var recipes = [].obs;
-  var newRecipes = [].obs;
+  final GetFeedUseCase getFeedUseCase;
+
+  RecipeController(this.getFeedUseCase);
+
+  var isLoading = true.obs;
+  var recipes = <Recipe>[].obs;
+  var newRecipes = <Recipe>[].obs;
 
   @override
   void onInit() {
-    loadRecipes();
     super.onInit();
+    loadFeed();
   }
 
-  Future<void> loadRecipes() async { //*******
+  Future<void> loadFeed() async {
     try {
-      final String response =
-      await rootBundle.loadString('assets/data/recipes.json');
-      final data = json.decode(response);
+      isLoading.value = true;
 
+      final feed = await getFeedUseCase();
 
-      recipes.value = (data['recipes'] as List)
-          .map((item) => Recipe.fromJson(item))
-          .toList();
-
-
-      newRecipes.value = data['new_recipes'];
+      recipes.value = feed.recipes;
+      newRecipes.value = feed.newRecipes;
 
     } catch (e) {
-      print("Error loading JSON: $e");
+      print("Error loading feed: $e");
     } finally {
       isLoading.value = false;
     }

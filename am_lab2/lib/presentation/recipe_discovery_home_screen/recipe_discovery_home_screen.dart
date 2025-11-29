@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:http/http.dart' as http;
+import 'package:dan_s_application/domain/usecases/get_feed_usecase.dart';
+import 'package:dan_s_application/data/repositories/feed_repository_impl.dart';
+import 'package:dan_s_application/data/datasources/feed_remote_data_source.dart';
 
 import '../../core/app_export.dart';
 import '../../widgets/custom_app_bar.dart';
@@ -24,7 +28,17 @@ class RecipeDiscoveryHomeScreen extends StatelessWidget {
     'Local Dishes'
   ];
 
-  final RecipeController controller = Get.put(RecipeController());  //****initializare controler
+  final RecipeController controller = Get.put(
+    RecipeController(
+      GetFeedUseCase(
+        FeedRepositoryImpl(
+          FeedRemoteDataSourceImpl(
+            http.Client(),
+          ),
+        ),
+      ),
+    ),
+  );
 
   RecipeDiscoveryHomeScreen({Key? key}) : super(key: key);
 
@@ -152,11 +166,15 @@ class RecipeDiscoveryHomeScreen extends StatelessWidget {
                 title: recipe.name,
                 time: recipe.time,
                 rating: recipe.rating.toString(),
-                image: recipe.image,
+                image: recipe.imageUrl,
                 isBookmarked: recipe.isBookmarked ?? false,
                 onTap: () {
                   // Navigate to recipe detail screen when tapping on any recipe card
-                  Navigator.pushNamed(context, AppRoutes.recipeDetailScreen);
+                  Navigator.pushNamed(
+                    context,
+                    AppRoutes.recipeDetailScreen,
+                    arguments: recipe.id,
+                  );
                 },
                 onBookmarkTap: () {
                 },
@@ -193,14 +211,12 @@ class RecipeDiscoveryHomeScreen extends StatelessWidget {
                   return Container(
                     margin: EdgeInsets.only(right: 14.h),
                     child: NewRecipeCardWidget(
-                      title: recipe['title'],
-                      author: recipe['author'],
-                      time: recipe['time'],
-                      rating: recipe['rating'] is num
-                          ? recipe['rating'].toDouble()
-                          : double.tryParse(recipe['rating'].toString()) ?? 0.0,
-                      authorImage: recipe['authorImage'],
-                      dishImage: recipe['dishImage'],
+                      title: recipe.name,
+                      author: "Unknown", // API nu trimite autor pentru new_recipes
+                      time: recipe.time,
+                      rating: recipe.rating,
+                      authorImage: recipe.imageUrl, // lipsesc date în API, deci punem ceva safe
+                      dishImage: recipe.imageUrl,
                     ),
                   );
                 },
