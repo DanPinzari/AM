@@ -17,11 +17,11 @@ class RecipeController extends GetxController {
     loadFeed();
   }
 
-  Future<void> loadFeed() async {
+  Future<void> loadFeed() async { //homescreen
     try {
       isLoading.value = true;
 
-      final feed = await getFeedUseCase();
+      final feed = await getFeedUseCase(); //apeleaza
 
       recipes.value = feed.recipes;
       newRecipes.value = feed.newRecipes;
